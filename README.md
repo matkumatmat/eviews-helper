@@ -27,6 +27,7 @@ Script `eviews-autorun.sh` menjadi supervisor agar bridge tidak jalan terus. Ia 
 3. Jalankan `./install-autorun.sh` satu kali. Script ini mengaktifkan service user systemd, dan aman dijalankan ulang setelah repo dipindah.
 4. Buka EViews, lalu copy tabel dengan As displayed. Tunggu sekitar 3 detik, lalu paste di Google Docs.
 5. Uji cepat tanpa browser memakai `./test_clipboard.sh` setelah copy. Hasil PASS berarti clipboard sudah menyediakan image/png.
+6. Untuk berhenti sementara memakai `systemctl --user stop eviews-helper-autorun.service`. Untuk berhenti total dan mematikan auto-run memakai `systemctl --user disable --now eviews-helper-autorun.service`.
 
 ## How to debug
 
