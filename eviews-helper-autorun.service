@@ -1,0 +1,10 @@
+[Unit]
+Description=EViews clipboard bridge supervisor (starts bridge while EViews runs)
+After=graphical-session.target
+
+[Service]
+ExecStart=@REPO_DIR@/eviews-autorun.sh
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

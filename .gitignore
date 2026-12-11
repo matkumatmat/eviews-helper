@@ -1,0 +1,12 @@
+# Build artifacts (rebuild with: winegcc -o emf2png.exe emf2png.c -lgdiplus -lgdi32)
+*.exe
+*.exe.so
+*.o
+*.log
+
+# Private research material, never publish
+brief.md
+eviews.png
+eviews-copy-option.png
+eviews-print-option.png
+issue.png
