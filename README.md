@@ -20,14 +20,42 @@ Script `eviews-clip-bridge.sh` memeriksa clipboard Wayland tiap 0,7 detik. Bila 
 
 Script `eviews-autorun.sh` menjadi supervisor agar bridge tidak jalan terus. Ia menyalakan bridge hanya saat proses Windows bernama pola EViews terdeteksi, dan mematikannya saat EViews ditutup. Deteksi memakai pola nama proses, bukan path instalasi, sehingga pindah versi atau pindah prefix Wine tidak merusak tool ini.
 
-## How to reproduce
+## Technical instructions
 
-1. Pasang dependensi sistem: `wine`, `winegcc`, dan `wl-clipboard`.
-2. Build helper dengan perintah `winegcc -o emf2png.exe emf2png.c -lgdiplus -lgdi32`. Jalankan selalu `emf2png.exe.so`, bukan wrapper `emf2png.exe`, karena wrapper shell winegcc terbukti kadang keluar dengan kode 3 tanpa output.
-3. Jalankan `./install-autorun.sh` satu kali. Script ini mengaktifkan service user systemd, dan aman dijalankan ulang setelah repo dipindah.
-4. Buka EViews, lalu copy tabel dengan As displayed. Tunggu sekitar 3 detik, lalu paste di Google Docs.
-5. Uji cepat tanpa browser memakai `./test_clipboard.sh` setelah copy. Hasil PASS berarti clipboard sudah menyediakan image/png.
-6. Untuk berhenti sementara memakai `systemctl --user stop eviews-helper-autorun.service`. Untuk berhenti total dan mematikan auto-run memakai `systemctl --user disable --now eviews-helper-autorun.service`.
+### Prerequisites
+
+Pasang Wine, winegcc, dan wl-clipboard dari repo paket distro. Di Arch Linux perintahnya `sudo pacman -S wine wl-clipboard`, karena winegcc sudah termasuk paket wine. Pastikan sesi desktop memakai Wayland dan perintah `wl-paste --version` berjalan tanpa error.
+
+### Activation
+
+1. Clone repo ini, lalu masuk ke foldernya.
+2. Build renderer dengan perintah `winegcc -o emf2png.exe emf2png.c -lgdiplus -lgdi32`. File hasil build tidak ikut git, jadi langkah ini wajib setelah clone. Jalankan selalu `emf2png.exe.so`, bukan wrapper `emf2png.exe`, karena wrapper shell winegcc terbukti kadang keluar dengan kode 3 tanpa output.
+3. Jalankan `./install-autorun.sh` satu kali. Script ini membuat unit systemd user dari template, lalu mengaktifkan service bernama `eviews-helper-autorun.service`.
+4. Cek aktivasi dengan `systemctl --user status eviews-helper-autorun.service`. Status harus `active (running)`.
+5. Bila repo dipindah folder, jalankan ulang `./install-autorun.sh` dari lokasi baru. Path pada unit dibuat ulang dari lokasi saat itu, jadi tidak ada path lama yang tertinggal.
+
+### Daily use
+
+1. Buka EViews dari prefix Wine mana pun seperti biasa. Supervisor mendeteksi prosesnya dalam waktu sekitar 2 detik, lalu menyalakan bridge.
+2. Copy tabel atau output dengan pilihan As displayed.
+3. Tunggu sekitar 3 detik. Waktu ini dipakai bridge untuk mengambil EMF, merender PNG, dan menaruhnya kembali ke clipboard.
+4. Paste dengan Ctrl+V di Google Docs atau aplikasi lain. Tabel tampil sebagai gambar dengan tampilan sama persis.
+5. Tutup EViews bila selesai. Bridge berhenti sendiri, jadi tidak ada proses helper yang tersisa di background.
+6. Uji cepat tanpa browser memakai `./test_clipboard.sh` tepat setelah copy. Hasil PASS berarti clipboard sudah menyediakan image/png.
+
+### Stop, disable, and restart
+
+- Berhenti sementara: `systemctl --user stop eviews-helper-autorun.service`. Service menyala lagi setelah login berikutnya atau setelah start manual.
+- Start manual: `systemctl --user start eviews-helper-autorun.service`.
+- Restart: `systemctl --user restart eviews-helper-autorun.service`. Pakai ini setelah mengubah script supervisor atau bridge.
+- Matikan auto-run total: `systemctl --user disable --now eviews-helper-autorun.service`. Service berhenti sekarang dan tidak menyala lagi saat login.
+- Aktifkan lagi setelah disable: `systemctl --user enable --now eviews-helper-autorun.service`.
+
+### Uninstall
+
+1. Jalankan `systemctl --user disable --now eviews-helper-autorun.service`.
+2. Hapus unit dengan `rm ~/.config/systemd/user/eviews-helper-autorun.service`, lalu jalankan `systemctl --user daemon-reload`.
+3. Hapus folder repo ini. Tidak ada file lain yang dipasang di luar folder repo dan unit systemd itu.
 
 ## How to debug
 
